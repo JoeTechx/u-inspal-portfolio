@@ -175,11 +175,11 @@ export function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="relative overflow-x-clip py-24 md:py-32">
+    <section id="contact" className="relative overflow-x-clip py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
-          {/* Left column */}
-          <div className="lg:col-span-6">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+          {/* Left column (sticky while form fills on desktop) */}
+          <div className="lg:sticky lg:top-28 lg:col-span-6">
             <Reveal from="down" distance={24}>
               <div className="mb-3 font-mono-tech text-xs uppercase tracking-[0.25em] text-neutral-400">
                 05 // Direct Channel

@@ -80,10 +80,10 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
-      className="relative overflow-x-clip border-b border-white/10 py-24 md:py-32"
+      className="relative overflow-x-clip border-b border-white/10 py-16 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-6 md:px-10">
-        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Reveal from="down" distance={24}>
               <div className="mb-3 font-mono-tech text-xs uppercase tracking-[0.25em] text-neutral-400">
@@ -117,7 +117,7 @@ export function SkillsSection() {
       </div>
 
       {/* Scroll-velocity-reactive dual-direction marquee */}
-      <div className="mb-16 space-y-4 border-y border-white/10 bg-black/55 py-5 backdrop-blur-md">
+      <div className="mb-12 space-y-4 border-y border-white/10 bg-black/55 py-5 backdrop-blur-md">
         <VelocityMarquee items={topRow} baseVelocity={-3.2} />
         <VelocityMarquee items={bottomRow} baseVelocity={2.8} />
       </div>

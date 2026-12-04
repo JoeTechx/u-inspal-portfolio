@@ -9,61 +9,7 @@ interface CinematicSceneProps {
   onReady?: () => void;
 }
 
-type Pose = {
-  x: number; // fraction of half viewport width (-1..1)
-  y: number; // fraction of half viewport height (-1..1)
-  z: number;
-  s: number;
-  rx: number;
-  ry: number;
-  rz: number;
-  opacity: number;
-};
-
-const TAU = Math.PI * 2;
-
-const POSES: Record<string, Pose> = {
-  hero:       { x: 0.48,  y: 0.02,  z: 0.0,  s: 1.05, rx: 0.14,  ry: 0.0,        rz: 0.08,  opacity: 1.0 },
-  about:      { x: -0.46, y: 0.12,  z: -1.6, s: 0.88, rx: 0.28,  ry: TAU * 0.45, rz: -0.1,  opacity: 0.55 },
-  experience: { x: -0.54, y: -0.06, z: -1.2, s: 0.92, rx: -0.18, ry: TAU * 0.95, rz: 0.12,  opacity: 0.65 },
-  skills:     { x: 0.0,   y: 0.04,  z: -2.8, s: 1.22, rx: 0.34,  ry: TAU * 1.45, rz: 0.0,   opacity: 0.48 },
-  projects:   { x: 0.5,   y: 0.24,  z: -2.0, s: 0.82, rx: -0.22, ry: TAU * 1.95, rz: -0.08, opacity: 0.52 },
-  contact:    { x: 0.0,   y: 0.0,   z: -1.8, s: 1.05, rx: 0.1,   ry: TAU * 2.45, rz: 0.04,  opacity: 0.55 },
-};
-
-const POSE_KEYS = Object.keys(POSES.hero) as (keyof Pose)[];
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-
-const smoothstep = (a: number, b: number, v: number) => {
-  const t = clamp01((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-
-function mixPose(a: Pose, b: Pose, k: number): Pose {
-  const out = {} as Pose;
-  for (const key of POSE_KEYS) {
-    out[key] = a[key] + (b[key] - a[key]) * k;
-  }
-  return out;
-}
-
-function samplePose(): Pose {
-  const els = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
-  if (!els.length) return POSES.hero;
-  const mid = window.innerHeight * 0.5;
-  let i = 0;
-  for (let k = 0; k < els.length; k++) {
-    if (els[k].getBoundingClientRect().top <= mid) i = k;
-  }
-  const rect = els[i].getBoundingClientRect();
-  const t = rect.height > 0 ? clamp01((mid - rect.top) / rect.height) : 0;
-  const a = POSES[els[i].dataset.scene ?? "hero"] ?? POSES.hero;
-  const next = els[i + 1];
-  if (!next) return a;
-  const b = POSES[next.dataset.scene ?? "hero"] ?? a;
-  return mixPose(a, b, smoothstep(0.48, 1, t));
-}
 
 function createSeededRandom(seed: number) {
   let a = seed;
@@ -104,46 +50,103 @@ function createSoftParticleTexture(): THREE.CanvasTexture {
 
 function createParticleGeometry(): THREE.BufferGeometry {
   const rand = createSeededRandom(20261204);
-  const count = 1800;
+  const count = 1900;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = (rand() - 0.5) * 34;
-    positions[i * 3 + 1] = (rand() - 0.5) * 26;
-    positions[i * 3 + 2] = (rand() - 0.5) * 20 - 2;
+    const radius = 4.2 + rand() * 18.0;
+    const theta = rand() * Math.PI * 2;
+    const phi = Math.acos(2 * rand() - 1);
+    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.78;
+    positions[i * 3 + 2] = radius * Math.cos(phi);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   return geo;
 }
 
-export function CinematicScene({ onReady }: CinematicSceneProps) {
-  const { gl, camera } = useThree();
+interface ShardDatum {
+  angle: number;
+  radius: number;
+  yOffset: number;
+  speed: number;
+  scale: number;
+  tilt: number;
+}
 
-  const pivotRef = useRef<THREE.Group>(null);
+function createShardData(): ShardDatum[] {
+  const rand = createSeededRandom(9091);
+  return Array.from({ length: 24 }, (_, i) => ({
+    angle: (i / 24) * Math.PI * 2 + rand() * 0.25,
+    radius: 2.3 + rand() * 2.1,
+    yOffset: (rand() - 0.5) * 1.4,
+    speed: (0.14 + rand() * 0.22) * (i % 2 === 0 ? 1 : -1),
+    scale: 0.055 + rand() * 0.065,
+    tilt: rand() * Math.PI,
+  }));
+}
+
+export function CinematicScene({ onReady }: CinematicSceneProps) {
+  const { gl } = useThree();
+
+  const monumentRef = useRef<THREE.Group>(null);
   const coreRef = useRef<THREE.Mesh>(null);
   const innerCoreRef = useRef<THREE.Mesh>(null);
   const cageRef = useRef<THREE.Mesh>(null);
   const ring1Ref = useRef<THREE.Group>(null);
   const ring2Ref = useRef<THREE.Group>(null);
   const ring3Ref = useRef<THREE.Group>(null);
+  const meridianRef = useRef<THREE.Mesh>(null);
+  const shardGroupRef = useRef<THREE.Group>(null);
   const dustRef = useRef<THREE.Points>(null);
-
   const coreMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
-  const cageMatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const ring1MatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const ring2MatRef = useRef<THREE.MeshBasicMaterial>(null);
-  const ring3MatRef = useRef<THREE.MeshBasicMaterial>(null);
 
+  const scrollRef = useRef({ target: 0, smooth: 0, lastY: 0, vel: 0 });
   const mouseRef = useRef({ x: 0, y: 0, smx: 0, smy: 0 });
-  const curPoseRef = useRef<Pose>({ ...POSES.hero });
-  const scrollStateRef = useRef({ lastY: 0, vel: 0 });
   const introStartRef = useRef<number>(-1);
   const readyFiredRef = useRef(false);
 
+  const camPosOutRef = useRef(new THREE.Vector3());
+  const lookOutRef = useRef(new THREE.Vector3());
+  const smoothLookRef = useRef(new THREE.Vector3(-2.3, 0, 0));
+
+  // Continuous 3D Cinema Camera Dolly & LookAt splines (Hero -> About -> Experience -> Skills -> Projects -> Contact)
+  const { posCurve, lookCurve } = useMemo(() => {
+    const pos = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(-3.35, 0.22, 10.2), // 0.00 Hero: monument sits crisply on the right
+        new THREE.Vector3(2.8, 1.7, 13.4),    // 0.20 About: sweeps wide & diagonal behind portrait
+        new THREE.Vector3(-2.4, -2.2, 9.0),   // 0.42 Experience: low worm's-eye dolly under rings
+        new THREE.Vector3(0.4, 5.9, 7.8),     // 0.64 Skills: aerial zenith flyover looking into vortex
+        new THREE.Vector3(3.6, 1.0, 13.5),    // 0.84 Projects: widescreen left-backdrop framing
+        new THREE.Vector3(0.0, 0.12, 8.8),    // 1.00 Contact: symmetrical concentric convergence
+      ],
+      false,
+      "catmullrom",
+      0.5
+    );
+
+    const look = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(-2.3, 0.0, 0.0),    // Hero: offset left so sculpture centers on right half
+        new THREE.Vector3(0.55, 0.15, 0.0),   // About
+        new THREE.Vector3(-0.35, 0.35, 0.0),  // Experience
+        new THREE.Vector3(0.0, -0.35, 0.0),   // Skills
+        new THREE.Vector3(1.15, -0.15, 0.0),  // Projects
+        new THREE.Vector3(0.0, 0.0, 0.0),     // Contact: centered convergence
+      ],
+      false,
+      "catmullrom",
+      0.5
+    );
+
+    return { posCurve: pos, lookCurve: look };
+  }, []);
+
   const particleGeometry = useMemo(() => createParticleGeometry(), []);
+  const shardData = useMemo(() => createShardData(), []);
 
   useEffect(() => {
-    // Studio environment reflections for crisp chrome & obsidian contrast
     const pmrem = new THREE.PMREMGenerator(gl);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     if (coreMatRef.current) {
@@ -158,6 +161,11 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
       mat.needsUpdate = true;
     }
 
+    const onScroll = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      scrollRef.current.target = maxScroll > 0 ? clamp01(window.scrollY / maxScroll) : 0;
+    };
+
     const onMouseMove = (e: PointerEvent) => {
       mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -169,12 +177,15 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
       }
     };
 
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onMouseMove, { passive: true });
     window.addEventListener("portfolio:ready", onPortfolioReady);
     const fallback = window.setTimeout(onPortfolioReady, 2500);
 
     return () => {
       window.clearTimeout(fallback);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMouseMove);
       window.removeEventListener("portfolio:ready", onPortfolioReady);
       envTex.dispose();
@@ -194,181 +205,234 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
     const t = state.clock.elapsedTime;
     const nowSec = performance.now() / 1000;
 
-    // Interpolate pose toward current section
-    const target = samplePose();
-    const cur = curPoseRef.current;
-    const k = 1 - Math.exp(-dt * 4.8);
-    for (const key of POSE_KEYS) {
-      cur[key] += (target[key] - cur[key]) * k;
-    }
+    // Smooth scroll progress & scroll velocity
+    const sc = scrollRef.current;
+    sc.smooth = THREE.MathUtils.damp(sc.smooth, sc.target, 4.5, dt);
 
-    // Scroll velocity tilt
     const sy = window.scrollY;
-    const sState = scrollStateRef.current;
-    const instantVel = (sy - sState.lastY) / Math.max(dt, 0.001);
-    sState.vel += (instantVel - sState.vel) * Math.min(1, dt * 8);
-    sState.lastY = sy;
-    const velTilt = THREE.MathUtils.clamp(sState.vel * 0.00028, -0.42, 0.42);
+    const instantVel = (sy - sc.lastY) / Math.max(dt, 0.001);
+    sc.vel += (instantVel - sc.vel) * Math.min(1, dt * 8);
+    sc.lastY = sy;
+    const velNorm = THREE.MathUtils.clamp(sc.vel / 2200, -1, 1);
 
-    // Smooth mouse parallax
+    // Smooth pointer parallax
     const m = mouseRef.current;
     m.smx += (m.x - m.smx) * Math.min(1, dt * 4);
     m.smy += (m.y - m.smy) * Math.min(1, dt * 4);
 
-    // Zoom-out settle on intro (starts slightly closer/larger and zooms out smoothly into its right-hand spot)
+    // Zoom-out intro transition triggered when preloader slides away
     const introProgress =
       introStartRef.current < 0
         ? 0
         : 1 - Math.pow(1 - clamp01((nowSec - introStartRef.current) / 1.45), 3);
 
-    const perspCam = camera as THREE.PerspectiveCamera;
-    const aspect = perspCam.aspect || 1;
-    const mobile = aspect < 0.9;
-    const vh = 2 * Math.tan(THREE.MathUtils.degToRad(perspCam.fov / 2)) * perspCam.position.z;
-    const vw = vh * aspect;
+    const camPosOut = camPosOutRef.current;
+    const lookOut = lookOutRef.current;
+    const smoothLook = smoothLookRef.current;
 
-    const worldX = cur.x * (mobile ? 0.25 : 1) * (vw / 2) + m.smx * 0.28;
-    const mobileLift = mobile && cur.opacity > 0.8 ? 0.26 : 0;
-    const worldY = (cur.y + mobileLift) * (vh / 2) + m.smy * 0.2;
+    // Sample Catmull-Rom camera trajectory
+    posCurve.getPointAt(sc.smooth, camPosOut);
+    lookCurve.getPointAt(sc.smooth, lookOut);
 
-    if (pivotRef.current) {
-      pivotRef.current.position.set(worldX, worldY, cur.z);
-
-      // Zoom-out settle: starts at 1.38x and eases down to 1.0x as preloader exits
-      const zoomSettle = 1.38 - 0.38 * introProgress;
-      const baseScale = mobile ? cur.s * 0.72 : cur.s;
-      pivotRef.current.scale.setScalar(baseScale * zoomSettle);
-
-      pivotRef.current.rotation.set(
-        cur.rx + velTilt - m.smy * 0.22,
-        cur.ry - (1 - introProgress) * Math.PI * 0.9 + m.smx * 0.32,
-        cur.rz
-      );
+    const perspCam = state.camera as THREE.PerspectiveCamera;
+    const mobile = (perspCam.aspect || 1) < 0.88;
+    if (mobile && sc.smooth < 0.15) {
+      // On narrow mobile screens, keep hero sculpture closer to center-top behind text
+      lookOut.x *= 0.25;
+      lookOut.y -= 0.45;
+      camPosOut.x *= 0.35;
+      camPosOut.z += 2.2;
     }
 
-    const op = cur.opacity * (0.2 + 0.8 * introProgress);
-    if (coreMatRef.current) coreMatRef.current.opacity = op;
-    if (cageMatRef.current) cageMatRef.current.opacity = 0.26 * op;
-    if (ring1MatRef.current) ring1MatRef.current.opacity = 0.45 * op;
-    if (ring2MatRef.current) ring2MatRef.current.opacity = 0.3 * op;
-    if (ring3MatRef.current) ring3MatRef.current.opacity = 0.18 * op;
+    // Intro camera dolly zoom-out (starts close and settles back smoothly)
+    const introPullback = (1 - introProgress) * -2.6;
+    camPosOut.z += introPullback;
+    camPosOut.x += m.smx * 0.55;
+    camPosOut.y += m.smy * 0.38;
+
+    perspCam.position.x = THREE.MathUtils.damp(perspCam.position.x, camPosOut.x, 4.2, dt);
+    perspCam.position.y = THREE.MathUtils.damp(perspCam.position.y, camPosOut.y, 4.2, dt);
+    perspCam.position.z = THREE.MathUtils.damp(perspCam.position.z, camPosOut.z, 4.2, dt);
+
+    smoothLook.x = THREE.MathUtils.damp(smoothLook.x, lookOut.x, 4.6, dt);
+    smoothLook.y = THREE.MathUtils.damp(smoothLook.y, lookOut.y, 4.6, dt);
+    smoothLook.z = THREE.MathUtils.damp(smoothLook.z, lookOut.z, 4.6, dt);
+    perspCam.lookAt(smoothLook);
+
+    // Subtle cinema steadicam roll & FOV breathing during mid-page fly-through
+    perspCam.rotateZ(velNorm * 0.045 + Math.sin(sc.smooth * Math.PI * 2) * 0.03);
+    const targetFov = 40 + Math.sin(sc.smooth * Math.PI) * 6 + Math.abs(velNorm) * 2.5;
+    if (Math.abs(perspCam.fov - targetFov) > 0.02) {
+      perspCam.fov = THREE.MathUtils.damp(perspCam.fov, targetFov, 4, dt);
+      perspCam.updateProjectionMatrix();
+    }
+
+    // Structural Astrolabe Morphing along Scroll
+    const ringSpread = 1 + Math.sin(sc.smooth * Math.PI) * 0.48;
+
+    if (monumentRef.current) {
+      monumentRef.current.rotation.y =
+        sc.smooth * Math.PI * 1.65 - (1 - introProgress) * 1.1 + m.smx * 0.18;
+      monumentRef.current.rotation.x = m.smy * 0.14 + velNorm * 0.15;
+      const monumentScale = (mobile ? 0.85 : 1.0) * (1.28 - 0.28 * introProgress);
+      monumentRef.current.scale.setScalar(monumentScale);
+    }
 
     if (coreRef.current) {
-      coreRef.current.rotation.y = t * 0.22;
+      coreRef.current.rotation.y = t * 0.2 + sc.smooth * 2.4;
       coreRef.current.rotation.x = Math.sin(t * 0.35) * 0.24;
-      const pulse = 1 + Math.sin(t * 1.1) * 0.025;
-      coreRef.current.scale.setScalar(pulse);
+      coreRef.current.scale.setScalar(1 + Math.sin(t * 1.2) * 0.03);
     }
 
     if (innerCoreRef.current) {
-      innerCoreRef.current.rotation.y = -t * 0.35;
-      innerCoreRef.current.rotation.z = t * 0.25;
-      const innerPulse = 0.56 + Math.sin(t * 1.8) * 0.04;
-      innerCoreRef.current.scale.setScalar(innerPulse);
+      innerCoreRef.current.rotation.y = -t * 0.4;
+      innerCoreRef.current.rotation.z = t * 0.28;
+      innerCoreRef.current.scale.setScalar(0.56 + Math.sin(t * 1.9) * 0.04);
     }
 
     if (cageRef.current) {
-      cageRef.current.rotation.y = -t * 0.14;
+      cageRef.current.rotation.y = -t * 0.14 - sc.smooth * 1.5;
       cageRef.current.rotation.z = t * 0.1;
+      cageRef.current.scale.setScalar(1 + Math.sin(sc.smooth * Math.PI) * 0.22);
     }
 
     if (ring1Ref.current) {
-      ring1Ref.current.rotation.z = t * 0.32;
-      ring1Ref.current.rotation.x = Math.PI * 0.38 + Math.sin(t * 0.4) * 0.08;
+      ring1Ref.current.rotation.z = t * 0.3 + sc.smooth * 3.1;
+      ring1Ref.current.rotation.x = Math.PI * 0.38 + sc.smooth * 1.2;
+      ring1Ref.current.scale.setScalar(ringSpread);
     }
 
     if (ring2Ref.current) {
       ring2Ref.current.rotation.z = -t * 0.24;
-      ring2Ref.current.rotation.y = Math.PI * 0.28 + Math.cos(t * 0.3) * 0.12;
+      ring2Ref.current.rotation.y = Math.PI * 0.28 + sc.smooth * 4.0;
+      ring2Ref.current.scale.setScalar(1 + (ringSpread - 1) * 0.85);
     }
 
     if (ring3Ref.current) {
-      ring3Ref.current.rotation.x = -Math.PI * 0.44;
-      ring3Ref.current.rotation.z = t * 0.16;
+      ring3Ref.current.rotation.x = -Math.PI * 0.44 + sc.smooth * 1.6;
+      ring3Ref.current.rotation.z = t * 0.16 - sc.smooth * 2.2;
+      ring3Ref.current.scale.setScalar(1 + (ringSpread - 1) * 1.15);
+    }
+
+    if (meridianRef.current) {
+      meridianRef.current.rotation.y = t * 0.18 + sc.smooth * Math.PI * 2;
+      meridianRef.current.rotation.z = sc.smooth * Math.PI * 0.5;
+    }
+
+    // Orbiting metallic shards
+    if (shardGroupRef.current) {
+      const children = shardGroupRef.current.children;
+      const radialBoost = 1 + Math.sin(sc.smooth * Math.PI) * 0.7;
+      for (let i = 0; i < children.length; i++) {
+        const d = shardData[i];
+        const mesh = children[i];
+        const a = d.angle + t * d.speed + sc.smooth * 2.5 * (i % 2 === 0 ? 1 : -1);
+        const r = d.radius * radialBoost;
+        mesh.position.set(
+          Math.cos(a) * r,
+          d.yOffset * (1 + sc.smooth * 0.8) + Math.sin(t * 0.9 + i) * 0.15,
+          Math.sin(a) * r
+        );
+        mesh.rotation.x = t * 0.7 + d.tilt;
+        mesh.rotation.y = t * 0.9 + a;
+      }
     }
 
     if (dustRef.current) {
-      dustRef.current.rotation.y = t * 0.02 + sy * 0.00025;
-      dustRef.current.rotation.x = sy * 0.0001;
+      dustRef.current.rotation.y = t * 0.018 + sc.smooth * 0.5;
     }
   });
 
   return (
     <>
       <color attach="background" args={["#000000"]} />
-      <fog attach="fog" args={["#000000", 11, 28]} />
+      <fog attach="fog" args={["#000000", 13, 34]} />
 
       <ambientLight intensity={0.45} color="#ffffff" />
-      <directionalLight position={[6, 7, 8]} intensity={3.2} color="#ffffff" />
-      <directionalLight position={[-6, -4, 4]} intensity={1.8} color="#d4d4d4" />
-      <pointLight position={[2, 1, 6]} intensity={35} distance={18} color="#ffffff" />
+      <directionalLight position={[6, 8, 8]} intensity={3.2} color="#ffffff" />
+      <directionalLight position={[-6, -4, 4]} intensity={1.7} color="#d4d4d4" />
+      <pointLight position={[0, 1, 5]} intensity={32} distance={20} color="#ffffff" />
 
-      <group ref={pivotRef}>
+      <group ref={monumentRef}>
         {/* Faceted Chrome / Obsidian Sculpted Core */}
         <mesh ref={coreRef}>
-          <icosahedronGeometry args={[1.22, 1]} />
+          <icosahedronGeometry args={[1.18, 1]} />
           <meshPhysicalMaterial
             ref={coreMatRef}
-            color="#d4d4d4"
-            emissive="#1a1a1a"
-            roughness={0.2}
-            metalness={0.78}
+            color="#d8d8d8"
+            emissive="#181818"
+            roughness={0.18}
+            metalness={0.82}
             clearcoat={1}
             clearcoatRoughness={0.08}
             envMapIntensity={1.9}
             flatShading
-            transparent
           />
         </mesh>
 
-        {/* Inner Luminous Core */}
+        {/* Inner Luminous Crystal */}
         <mesh ref={innerCoreRef}>
           <octahedronGeometry args={[1.0, 0]} />
           <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.45} />
         </mesh>
 
-        {/* Outer Architectural Wireframe Lattice */}
+        {/* Architectural Wireframe Cage */}
         <mesh ref={cageRef}>
-          <icosahedronGeometry args={[1.55, 2]} />
-          <meshBasicMaterial
-            ref={cageMatRef}
-            color="#ffffff"
-            wireframe
-            transparent
-            opacity={0.26}
-          />
+          <icosahedronGeometry args={[1.52, 2]} />
+          <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.22} />
         </mesh>
 
-        {/* Ring 1 + Orbital Node */}
+        {/* Precision Meridian Arc */}
+        <mesh ref={meridianRef}>
+          <torusGeometry args={[1.88, 0.008, 10, 160, Math.PI * 1.45]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.38} />
+        </mesh>
+
+        {/* Orbital Ring 1 + Node */}
         <group ref={ring1Ref}>
           <mesh>
-            <torusGeometry args={[2.12, 0.012, 12, 160]} />
-            <meshBasicMaterial ref={ring1MatRef} color="#ffffff" transparent opacity={0.45} />
+            <torusGeometry args={[2.22, 0.012, 12, 160]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.42} />
           </mesh>
-          <mesh position={[2.12, 0, 0]}>
+          <mesh position={[2.22, 0, 0]}>
             <sphereGeometry args={[0.055, 16, 16]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
         </group>
 
-        {/* Ring 2 + Orbital Node */}
+        {/* Orbital Ring 2 + Node */}
         <group ref={ring2Ref}>
           <mesh>
-            <torusGeometry args={[2.62, 0.009, 12, 180]} />
-            <meshBasicMaterial ref={ring2MatRef} color="#e5e5e5" transparent opacity={0.3} />
+            <torusGeometry args={[2.76, 0.009, 12, 180]} />
+            <meshBasicMaterial color="#e5e5e5" transparent opacity={0.28} />
           </mesh>
-          <mesh position={[-2.62, 0, 0]}>
+          <mesh position={[-2.76, 0, 0]}>
             <sphereGeometry args={[0.045, 16, 16]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
         </group>
 
-        {/* Ring 3 */}
+        {/* Orbital Ring 3 */}
         <group ref={ring3Ref}>
           <mesh>
-            <torusGeometry args={[3.15, 0.007, 12, 180]} />
-            <meshBasicMaterial ref={ring3MatRef} color="#a3a3a3" transparent opacity={0.18} />
+            <torusGeometry args={[3.35, 0.007, 12, 180]} />
+            <meshBasicMaterial color="#a3a3a3" transparent opacity={0.16} />
           </mesh>
+        </group>
+
+        {/* 24 Orbiting Metallic Shards */}
+        <group ref={shardGroupRef}>
+          {shardData.map((d, i) => (
+            <mesh key={i} scale={d.scale}>
+              <octahedronGeometry args={[1, 0]} />
+              <meshStandardMaterial
+                color="#e5e5e5"
+                metalness={0.85}
+                roughness={0.2}
+                flatShading
+              />
+            </mesh>
+          ))}
         </group>
       </group>
 
@@ -386,8 +450,8 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
       </points>
 
       <gridHelper
-        args={[44, 44, "#242424", "#101010"]}
-        position={[0, -4.4, 0]}
+        args={[52, 52, "#242424", "#0f0f0f"]}
+        position={[0, -4.5, 0]}
       />
     </>
   );

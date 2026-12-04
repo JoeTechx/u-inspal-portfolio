@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { PROFILE, PROJECTS, type ProjectItem } from "@/data/portfolio";
@@ -17,43 +11,34 @@ import { TiltCard } from "@/components/TiltCard";
 type FilterCategory = "All" | "Full-Stack" | "3D & Motion" | "Frontend";
 
 const FILTERS: FilterCategory[] = ["All", "Full-Stack", "3D & Motion", "Frontend"];
+const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-function HorizontalProjectCard({
+function ProjectReelItem({
   project,
-  x,
-  tick,
+  isActive,
+  onFocus,
 }: {
   project: ProjectItem;
-  x: MotionValue<number>;
-  tick: MotionValue<number>;
+  isActive: boolean;
+  onFocus: () => void;
 }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const baseLeftRef = useRef(0);
+  const ref = useRef<HTMLDivElement>(null);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
 
   useEffect(() => {
-    const measure = () => {
-      const el = cardRef.current;
-      if (!el) return;
-      baseLeftRef.current = el.getBoundingClientRect().left - x.get();
-      tick.set(tick.get() + 1);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [x, tick, project.id]);
-
-  // 0 = off-right edge, 1 = slid into active frame
-  const progress = useTransform([x, tick], (v: number[]) => {
-    const left = baseLeftRef.current + v[0];
-    const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
-    return Math.min(1, Math.max(0, (vw * 0.96 - left) / (vw * 0.34)));
-  });
-
-  const cardOpacity = useTransform(progress, [0, 0.32], [0.15, 1]);
-  const cardY = useTransform(progress, [0, 1], [56, 0]);
-  const cardRotateY = useTransform(progress, [0, 1], [22, 0]);
-  const cardScale = useTransform(progress, [0, 1], [0.92, 1]);
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) onFocus();
+        });
+      },
+      { rootMargin: "-38% 0px -42% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onFocus]);
 
   const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -65,26 +50,17 @@ function HorizontalProjectCard({
   };
 
   return (
-    <div
-      ref={cardRef}
-      className="w-[82vw] shrink-0 sm:w-[58vw] md:w-[44vw] lg:w-[34vw]"
-      style={{ perspective: 1150 }}
-    >
-      <motion.div
-        style={{
-          opacity: cardOpacity,
-          y: cardY,
-          rotateY: cardRotateY,
-          scale: cardScale,
-          transformOrigin: "0% 50%",
-        }}
-        className="h-full"
-      >
-        <TiltCard maxTilt={6} className="h-full">
+    <div ref={ref} onClick={onFocus}>
+      <Reveal from="right" distance={45} amount={0.18}>
+        <TiltCard maxTilt={4}>
           <article
             onMouseMove={handleMouseMove}
             onMouseLeave={() => setSpotlight((p) => ({ ...p, active: false }))}
-            className="group relative flex h-[62vh] min-h-[420px] max-h-[540px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-black/88 p-6 backdrop-blur-xl transition-colors duration-300 hover:border-white/35 hover:bg-neutral-950/95 md:p-8"
+            className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-6 backdrop-blur-xl transition-all duration-500 md:p-7 ${
+              isActive
+                ? "border-white/45 bg-neutral-950/95 opacity-100 shadow-[0_0_45px_rgba(255,255,255,0.06)]"
+                : "border-white/12 bg-black/75 opacity-65 hover:border-white/25 hover:opacity-95"
+            }`}
           >
             {/* Pointer radial spotlight */}
             <div
@@ -93,12 +69,12 @@ function HorizontalProjectCard({
               style={{
                 opacity: spotlight.active ? 1 : 0,
                 background: spotlight.active
-                  ? `radial-gradient(420px circle at ${spotlight.x}% ${spotlight.y}%, rgba(255,255,255,0.09), transparent 58%)`
+                  ? `radial-gradient(380px circle at ${spotlight.x}% ${spotlight.y}%, rgba(255,255,255,0.08), transparent 58%)`
                   : undefined,
               }}
             />
 
-            <div className="relative z-10 overflow-y-auto pr-1">
+            <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400">
                   <span className="text-white">{project.index}</span>
@@ -115,174 +91,132 @@ function HorizontalProjectCard({
                 </span>
               </div>
 
-              <h3 className="mt-4 font-heading text-2xl font-bold tracking-tight text-white">
-                {project.title}
-              </h3>
-              <p className="mt-1 font-heading text-xs font-medium text-neutral-400 sm:text-sm">
-                {project.subtitle}
-              </p>
+              <div className="mt-3 flex items-baseline justify-between gap-4">
+                <div>
+                  <h3 className="font-heading text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    {project.title}
+                  </h3>
+                  <p className="mt-0.5 font-heading text-xs font-medium text-neutral-400 sm:text-sm">
+                    {project.subtitle}
+                  </p>
+                </div>
+                <span
+                  className={`hidden h-2.5 w-2.5 shrink-0 rounded-full transition-all duration-300 lg:block ${
+                    isActive ? "scale-110 bg-white shadow-[0_0_10px_#fff]" : "bg-white/20"
+                  }`}
+                />
+              </div>
 
-              <p className="mt-3.5 text-xs font-light leading-relaxed text-neutral-300 sm:text-sm">
+              <p className="mt-3 text-xs font-light leading-relaxed text-neutral-300 sm:text-sm">
                 {project.description}
               </p>
 
-              <ul className="mt-4 space-y-1.5 text-xs font-light text-neutral-400">
-                {project.highlights.slice(0, 3).map((item, idx) => (
-                  <li key={idx} className="flex gap-2">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-white/55" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="relative z-10 mt-5 border-t border-white/10 pt-4">
-              <div className="flex flex-wrap gap-1.5">
-                {project.tech.slice(0, 5).map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider text-neutral-300"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              {(project.githubUrl || project.liveUrl) && (
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-widest text-neutral-200 transition-all duration-300 hover:border-white hover:bg-white hover:text-black"
+              {/* Inline highlights & links for mobile/tablet where left sticky stage is hidden */}
+              <div className="mt-4 lg:hidden">
+                <div className="flex flex-wrap gap-1.5">
+                  {project.tech.slice(0, 5).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono-tech text-[10px] text-neutral-300"
                     >
-                      <GitHubIcon className="h-3.5 w-3.5" />
-                      GitHub
-                      <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  )}
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-widest text-black transition-all duration-300 hover:bg-transparent hover:text-white"
-                    >
-                      {project.liveLabel ?? "Live Demo"}
-                      <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  )}
+                      {tag}
+                    </span>
+                  ))}
                 </div>
-              )}
+                {(project.githubUrl || project.liveUrl) && (
+                  <div className="mt-4 flex flex-wrap gap-3 border-t border-white/10 pt-3">
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-widest text-neutral-200"
+                      >
+                        <GitHubIcon className="h-3.5 w-3.5" />
+                        GitHub
+                      </a>
+                    )}
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-widest text-black"
+                      >
+                        {project.liveLabel ?? "Live Demo"}
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </article>
         </TiltCard>
-      </motion.div>
+      </Reveal>
     </div>
   );
 }
 
 export function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("All");
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [sectionHeight, setSectionHeight] = useState<number>(3600);
-  const tick = useMotionValue(0);
+  const [activeId, setActiveId] = useState<string>(PROJECTS[0].id);
 
   const filtered =
     activeFilter === "All"
       ? PROJECTS
       : PROJECTS.filter((project) => project.category === activeFilter);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-
-  useEffect(() => {
-    const measure = () => {
-      const track = trackRef.current;
-      if (!track) return;
-      const dist = Math.max(0, track.scrollWidth - window.innerWidth);
-      // Compress scroll distance slightly so 9 cards feel brisk and engaging rather than tiring
-      setSectionHeight(Math.round(dist * 0.72) + window.innerHeight);
-      tick.set(tick.get() + 1);
-    };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (trackRef.current) ro.observe(trackRef.current);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [filtered.length, tick]);
-
-  const x = useTransform(scrollYProgress, (v) => {
-    const track = trackRef.current;
-    if (!track) return 0;
-    const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
-    return -Math.max(0, track.scrollWidth - vw) * v;
-  });
+  const activeIdx = Math.max(
+    0,
+    filtered.findIndex((p) => p.id === activeId)
+  );
+  const activeProject = filtered[activeIdx] ?? filtered[0];
 
   const handleFilterChange = (cat: FilterCategory) => {
     setActiveFilter(cat);
-    const el = sectionRef.current;
-    if (el) {
-      const top = window.scrollY + el.getBoundingClientRect().top;
-      if (window.scrollY > top + 80) {
-        window.scrollTo({ top, behavior: "smooth" });
-      }
+    const nextList =
+      cat === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === cat);
+    if (nextList.length > 0) {
+      setActiveId(nextList[0].id);
     }
   };
 
   return (
     <section
       id="projects"
-      ref={sectionRef}
-      style={{ height: sectionHeight }}
-      className="relative border-b border-white/10"
+      className="relative border-b border-white/10 py-16 md:py-24"
     >
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-20 pb-10">
-        <motion.div
-          ref={trackRef}
-          style={{ x }}
-          className="flex w-max items-center gap-6 px-[6vw] will-change-transform md:gap-8"
-        >
-          {/* Intro Reel Panel */}
-          <div className="flex w-[84vw] shrink-0 flex-col justify-center pr-4 sm:w-[60vw] md:w-[40vw] lg:w-[34vw]">
+      <div className="mx-auto max-w-6xl px-6 md:px-10">
+        {/* Compact Header & Filters */}
+        <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
             <Reveal from="down" distance={24}>
               <div className="mb-3 font-mono-tech text-xs uppercase tracking-[0.25em] text-neutral-400">
                 04 // Selected Archive
               </div>
             </Reveal>
-
-            <h2 className="font-heading text-4xl font-extrabold leading-[0.96] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              <Reveal from="left" distance={60} className="block">
+            <h2 className="font-heading text-4xl font-extrabold leading-[0.98] tracking-tight text-white sm:text-5xl md:text-6xl">
+              <Reveal from="left" distance={60} className="inline-block mr-3">
                 Selected
               </Reveal>
               <Reveal
                 from="right"
                 delay={0.1}
                 distance={60}
-                className="block bg-gradient-to-r from-white via-neutral-300 to-neutral-500 bg-clip-text text-transparent"
+                className="inline-block bg-gradient-to-r from-white via-neutral-300 to-neutral-500 bg-clip-text text-transparent"
               >
                 Work
               </Reveal>
             </h2>
-
-            <Reveal from="up" delay={0.18} distance={30}>
-              <p className="mt-4 max-w-sm text-sm font-light leading-relaxed text-neutral-400">
-                Scroll smoothly to glide through {filtered.length} shipped products,
-                interactive 3D experiences, and full-stack platforms.
-              </p>
+            <Reveal from="left" delay={0.15} distance={30}>
+              <div className="mt-3 h-[2px] w-14 bg-white" />
             </Reveal>
+          </div>
 
-            {/* Filter Pills */}
+          <div className="flex flex-wrap items-center gap-4">
             <div
-              className="mt-6 inline-flex w-fit flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-black/75 p-1.5 backdrop-blur-md"
+              className="inline-flex flex-wrap gap-1.5 rounded-full border border-white/15 bg-black/75 p-1.5 backdrop-blur-md"
               role="tablist"
               aria-label="Filter projects by category"
             >
@@ -295,7 +229,7 @@ export function ProjectsSection() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => handleFilterChange(cat)}
-                    className={`relative rounded-xl px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                    className={`relative rounded-full px-4 py-1.5 font-heading text-xs font-semibold uppercase tracking-wider transition-colors ${
                       active ? "text-black" : "text-neutral-400 hover:text-white"
                     }`}
                   >
@@ -303,7 +237,7 @@ export function ProjectsSection() {
                       <motion.span
                         layoutId="project-filter-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-white"
+                        className="absolute inset-0 rounded-full bg-white"
                       />
                     )}
                     <span className="relative z-10">{cat}</span>
@@ -311,16 +245,142 @@ export function ProjectsSection() {
                 );
               })}
             </div>
+          </div>
+        </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <span className="font-mono-tech text-[11px] uppercase tracking-[0.28em] text-neutral-400">
-                Keep scrolling →
+        {/* Sticky Cinema Split Layout */}
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left Sticky Cinema Monitor (stays pinned while scrolling projects on the right) */}
+          <div className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block">
+            <TiltCard maxTilt={4}>
+              <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-black/90 p-7 backdrop-blur-xl shadow-[0_0_60px_rgba(255,255,255,0.05)]">
+                {/* Architectural grid motif */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+                    backgroundSize: "28px 28px",
+                  }}
+                />
+
+                {/* Top bar */}
+                <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4 font-mono-tech text-[10px] uppercase tracking-[0.24em] text-neutral-400">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                    Pinned Inspector
+                  </span>
+                  <span className="text-white">
+                    {String(activeIdx + 1).padStart(2, "0")} /{" "}
+                    {String(filtered.length).padStart(2, "0")}
+                  </span>
+                </div>
+
+                {/* Animated Active Project Details */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeProject.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -14 }}
+                    transition={{ duration: 0.32, ease: EASE }}
+                    className="relative z-10 pt-5"
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-neutral-400">
+                        {activeProject.category} · {activeProject.period}
+                      </span>
+                      <span className="font-heading text-5xl font-black leading-none text-white/10">
+                        {activeProject.index}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-white">
+                      {activeProject.title}
+                    </h3>
+                    <p className="mt-1 text-xs font-medium text-neutral-400">
+                      {activeProject.subtitle}
+                    </p>
+
+                    <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs font-light leading-relaxed text-neutral-300">
+                      {activeProject.highlights.map((h, i) => (
+                        <motion.li
+                          key={i}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.05 * i, duration: 0.25 }}
+                          className="flex gap-2.5"
+                        >
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-white/75" />
+                          <span>{h}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {activeProject.tech.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono-tech text-[10px] uppercase tracking-wider text-neutral-200"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {(activeProject.githubUrl || activeProject.liveUrl) && (
+                      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+                        {activeProject.githubUrl && (
+                          <a
+                            href={activeProject.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-heading text-xs font-semibold uppercase tracking-widest text-neutral-200 transition-all hover:border-white hover:bg-white hover:text-black"
+                          >
+                            <GitHubIcon className="h-3.5 w-3.5" />
+                            GitHub
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {activeProject.liveUrl && (
+                          <a
+                            href={activeProject.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full border border-white bg-white px-4 py-2 font-heading text-xs font-semibold uppercase tracking-widest text-black transition-all hover:bg-transparent hover:text-white"
+                          >
+                            {activeProject.liveLabel ?? "Live Demo"}
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Reel progress bar */}
+                <div className="relative z-10 mt-6 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+                  <motion.div
+                    className="h-full bg-white"
+                    animate={{
+                      width: `${((activeIdx + 1) / Math.max(1, filtered.length)) * 100}%`,
+                    }}
+                    transition={{ duration: 0.35, ease: EASE }}
+                  />
+                </div>
+              </div>
+            </TiltCard>
+
+            <div className="mt-4 flex items-center justify-between px-1">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-neutral-500">
+                Scroll feed to inspect works
               </span>
               <a
                 href={PROFILE.githubRepos}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-heading text-xs font-semibold uppercase tracking-widest text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+                className="inline-flex items-center gap-1.5 font-heading text-xs font-semibold uppercase tracking-widest text-neutral-300 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
               >
                 <GitHubIcon className="h-3.5 w-3.5" />
                 All Repos
@@ -329,30 +389,17 @@ export function ProjectsSection() {
             </div>
           </div>
 
-          {/* Horizontal Project Reel Cards */}
-          {filtered.map((project) => (
-            <HorizontalProjectCard
-              key={project.id}
-              project={project}
-              x={x}
-              tick={tick}
-            />
-          ))}
-
-          <div className="w-[8vw] shrink-0" />
-        </motion.div>
-
-        {/* Bottom Cinema Reel Progress Track */}
-        <div className="absolute inset-x-[6vw] bottom-6 flex items-center gap-4">
-          <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
-            <motion.div
-              className="h-full origin-left bg-white"
-              style={{ scaleX: scrollYProgress }}
-            />
+          {/* Right Scrolling Project Feed */}
+          <div className="space-y-4 lg:col-span-7">
+            {filtered.map((project) => (
+              <ProjectReelItem
+                key={project.id}
+                project={project}
+                isActive={project.id === activeProject.id}
+                onFocus={() => setActiveId(project.id)}
+              />
+            ))}
           </div>
-          <span className="font-mono-tech text-[10px] uppercase tracking-[0.24em] text-neutral-400">
-            {String(filtered.length).padStart(2, "0")} Works
-          </span>
         </div>
       </div>
     </section>

@@ -25,6 +25,14 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "https://u-inspal-portfolio.vercel.app")
+  ),
   title: "Olanrewaju Joseph Oyinloye | Frontend & Full-Stack Developer",
   description:
     "Portfolio of Olanrewaju Joseph Oyinloye (OJ) — Frontend & Full-Stack Developer specializing in Next.js, React, TypeScript, Three.js, React Native, and scalable full-stack web experiences.",
@@ -44,6 +52,13 @@ export const metadata: Metadata = {
     description:
       "Cinematic monochrome portfolio showcasing interactive 3D, full-stack web platforms, mobile apps, and engineering work.",
     type: "website",
+    siteName: "OJ. — Oyinloye Joseph",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Olanrewaju Joseph Oyinloye | Frontend & Full-Stack Developer",
+    description:
+      "Cinematic monochrome portfolio showcasing interactive 3D, full-stack web platforms, mobile apps, and engineering work.",
   },
 };
 

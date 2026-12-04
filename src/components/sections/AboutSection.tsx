@@ -23,7 +23,7 @@ export function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative overflow-x-clip border-b border-white/10 py-24 md:py-32"
+      className="relative overflow-x-clip border-b border-white/10 py-16 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <Reveal from="down" distance={28}>
@@ -143,7 +143,7 @@ export function AboutSection() {
         </div>
 
         {/* Education & Certifications Strip */}
-        <div className="mt-20 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Education */}
           <Reveal from="left" delay={0.08} distance={55} className="lg:col-span-5">
             <TiltCard maxTilt={5} className="h-full">
