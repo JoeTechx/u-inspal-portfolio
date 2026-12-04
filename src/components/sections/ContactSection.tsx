@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Loader2, Mail, MessageCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { PROFILE } from "@/data/portfolio";
+import { Reveal } from "@/components/Reveal";
+import { TiltCard } from "@/components/TiltCard";
 
 interface FormFeedback {
   type: "success" | "fallback" | "error";
@@ -173,256 +175,271 @@ export function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="relative py-24 md:py-32">
+    <section id="contact" className="relative overflow-x-clip py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
           {/* Left column */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75 }}
-            className="lg:col-span-6"
-          >
-            <div className="mb-3 font-mono-tech text-xs uppercase tracking-[0.25em] text-neutral-400">
-              05 // Direct Channel
-            </div>
-            <h2 className="font-heading text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
-              Let&apos;s Work
-              <br />
-              Together.
+          <div className="lg:col-span-6">
+            <Reveal from="down" distance={24}>
+              <div className="mb-3 font-mono-tech text-xs uppercase tracking-[0.25em] text-neutral-400">
+                05 // Direct Channel
+              </div>
+            </Reveal>
+            <h2 className="font-heading text-4xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-5xl md:text-6xl">
+              <Reveal from="left" distance={65} className="block">
+                Let&apos;s Work
+              </Reveal>
+              <Reveal
+                from="right"
+                delay={0.1}
+                distance={65}
+                className="block bg-gradient-to-r from-white via-neutral-300 to-neutral-500 bg-clip-text text-transparent"
+              >
+                Together.
+              </Reveal>
             </h2>
-            <div className="mt-4 h-[2px] w-12 bg-white" />
+            <Reveal from="left" delay={0.16} distance={32}>
+              <div className="mt-4 h-[2px] w-14 bg-white" />
+            </Reveal>
 
-            <p className="mt-7 max-w-md text-base font-light leading-relaxed text-neutral-300">
-              Have a product, interactive 3D experience, or full-stack build in mind?
-              Let&apos;s discuss your goals and bring it to life.
-            </p>
+            <Reveal from="up" delay={0.2} distance={32}>
+              <p className="mt-7 max-w-md text-base font-light leading-relaxed text-neutral-300">
+                Have a product, interactive 3D experience, or full-stack build in mind?
+                Let&apos;s discuss your goals and bring it to life.
+              </p>
+            </Reveal>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 py-2 font-mono-tech text-xs text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:text-white"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-white" />
-                    Copied {PROFILE.email}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy {PROFILE.email}
-                  </>
-                )}
-              </button>
+            <Reveal from="zoom" delay={0.26} amount={0.3}>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 py-2 font-mono-tech text-xs text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:text-white"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-white" />
+                      Copied {PROFILE.email}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy {PROFILE.email}
+                    </>
+                  )}
+                </button>
 
-              <a
-                href="https://wa.me/2348118276455"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 py-2 font-mono-tech text-xs text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-black"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                WhatsApp
-              </a>
-            </div>
+                <a
+                  href="https://wa.me/2348118276455"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 py-2 font-mono-tech text-xs text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-black"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  WhatsApp
+                </a>
+              </div>
+            </Reveal>
 
             <div className="mt-10 divide-y divide-white/10 border-y border-white/10">
-              {directChannels.map((item) => (
-                <a
+              {directChannels.map((item, idx) => (
+                <Reveal
                   key={item.label}
-                  href={item.href}
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noopener noreferrer" : undefined}
-                  className="group flex items-center justify-between py-4 transition-colors"
+                  from="left"
+                  delay={0.04 * idx}
+                  distance={32}
+                  amount={0.3}
                 >
-                  <div>
-                    <span className="block font-mono-tech text-[10px] uppercase tracking-[0.22em] text-neutral-500">
-                      {item.label}
-                    </span>
-                    <span className="mt-0.5 block text-sm font-normal text-neutral-200 transition-colors group-hover:text-white sm:text-base">
-                      {item.value}
-                    </span>
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 text-neutral-500 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-                </a>
+                  <a
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    className="group flex items-center justify-between py-4 transition-colors"
+                  >
+                    <div>
+                      <span className="block font-mono-tech text-[10px] uppercase tracking-[0.22em] text-neutral-500">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block text-sm font-normal text-neutral-200 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-white sm:text-base">
+                        {item.value}
+                      </span>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-neutral-500 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                  </a>
+                </Reveal>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right column: Inquiry Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75, delay: 0.1 }}
-            className="lg:col-span-6"
-          >
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="rounded-xl border border-white/15 bg-black/80 p-7 backdrop-blur-md md:p-10"
-            >
-              <div className="mb-8 flex items-center justify-between border-b border-white/10 pb-4">
-                <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-neutral-400">
-                  Send an Inquiry
-                </span>
-                <Mail className="h-4 w-4 text-neutral-400" />
-              </div>
+          {/* Right column: 3D Tilt Inquiry Form */}
+          <div className="lg:col-span-6">
+            <Reveal from="right" delay={0.14} distance={60} amount={0.2}>
+              <TiltCard maxTilt={4}>
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="rounded-2xl border border-white/15 bg-black/85 p-7 backdrop-blur-xl shadow-[0_0_60px_rgba(255,255,255,0.04)] md:p-10"
+                >
+                  <div className="mb-8 flex items-center justify-between border-b border-white/10 pb-4">
+                    <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-neutral-400">
+                      Send an Inquiry
+                    </span>
+                    <Mail className="h-4 w-4 text-neutral-400" />
+                  </div>
 
-              <div className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
-                  >
-                    Your Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="John Doe"
-                    required
-                    disabled={submitting}
-                    className="mt-2 w-full border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
-                  >
-                    Email Address
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="john@example.com"
-                    required
-                    disabled={submitting}
-                    className="mt-2 w-full border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-subject"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
-                  >
-                    Subject
-                  </label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Project Inquiry"
-                    disabled={submitting}
-                    className="mt-2 w-full border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Tell me about your project, timeline, and goals…"
-                    required
-                    disabled={submitting}
-                    className="mt-2 w-full resize-none border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="group inline-flex items-center gap-2.5 rounded-full border border-white bg-white px-7 py-3.5 font-heading text-xs font-semibold uppercase tracking-widest text-black transition-all duration-300 hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        Send Message
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <AnimatePresence>
-                  {feedback && (
-                    <motion.div
-                      key={feedback.text}
-                      role="status"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
-                      className={`relative rounded-lg border p-4 pr-10 text-xs leading-relaxed ${
-                        feedback.type === "error"
-                          ? "border-white/30 bg-white/5 text-neutral-200"
-                          : "border-white/25 bg-white/[0.06] text-white"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setFeedback(null)}
-                        aria-label="Dismiss status message"
-                        className="absolute right-3 top-3 text-neutral-400 transition-colors hover:text-white"
+                  <div className="space-y-6">
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
                       >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
+                        Your Name
+                      </label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="John Doe"
+                        required
+                        disabled={submitting}
+                        className="mt-2 w-full border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
+                      />
+                    </div>
 
-                      <p>{feedback.text}</p>
-                      {(feedback.mailtoHref || feedback.whatsappHref) && (
-                        <div className="mt-3 flex flex-wrap gap-3">
-                          {feedback.mailtoHref && (
-                            <a
-                              href={feedback.mailtoHref}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-wider text-black transition-colors hover:bg-transparent hover:text-white"
-                            >
-                              Open Email App
-                              <ArrowUpRight className="h-3 w-3" />
-                            </a>
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
+                      >
+                        Email Address
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="john@example.com"
+                        required
+                        disabled={submitting}
+                        className="mt-2 w-full border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-subject"
+                        className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
+                      >
+                        Subject
+                      </label>
+                      <input
+                        id="contact-subject"
+                        type="text"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                        placeholder="Project Inquiry"
+                        disabled={submitting}
+                        className="mt-2 w-full border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-message"
+                        className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-neutral-400"
+                      >
+                        Message
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        rows={4}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Tell me about your project, timeline, and goals…"
+                        required
+                        disabled={submitting}
+                        className="mt-2 w-full resize-none border-b border-white/20 bg-transparent py-3 text-sm font-light text-white placeholder:text-neutral-600 focus:border-white focus:outline-none disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 pt-2">
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="group inline-flex items-center gap-2.5 rounded-full border border-white bg-white px-7 py-3.5 font-heading text-xs font-semibold uppercase tracking-widest text-black transition-all duration-300 hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {submitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Sending...
+                          </>
+                        ) : (
+                          <>
+                            Send Message
+                            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <AnimatePresence>
+                      {feedback && (
+                        <motion.div
+                          key={feedback.text}
+                          role="status"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.25 }}
+                          className={`relative rounded-lg border p-4 pr-10 text-xs leading-relaxed ${
+                            feedback.type === "error"
+                              ? "border-white/30 bg-white/5 text-neutral-200"
+                              : "border-white/25 bg-white/[0.06] text-white"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setFeedback(null)}
+                            aria-label="Dismiss status message"
+                            className="absolute right-3 top-3 text-neutral-400 transition-colors hover:text-white"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+
+                          <p>{feedback.text}</p>
+                          {(feedback.mailtoHref || feedback.whatsappHref) && (
+                            <div className="mt-3 flex flex-wrap gap-3">
+                              {feedback.mailtoHref && (
+                                <a
+                                  href={feedback.mailtoHref}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-wider text-black transition-colors hover:bg-transparent hover:text-white"
+                                >
+                                  Open Email App
+                                  <ArrowUpRight className="h-3 w-3" />
+                                </a>
+                              )}
+                              {feedback.whatsappHref && (
+                                <a
+                                  href={feedback.whatsappHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                                >
+                                  Send on WhatsApp
+                                  <ArrowUpRight className="h-3 w-3" />
+                                </a>
+                              )}
+                            </div>
                           )}
-                          {feedback.whatsappHref && (
-                            <a
-                              href={feedback.whatsappHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-3.5 py-1.5 font-heading text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:border-white hover:bg-white hover:text-black"
-                            >
-                              Send on WhatsApp
-                              <ArrowUpRight className="h-3 w-3" />
-                            </a>
-                          )}
-                        </div>
+                        </motion.div>
                       )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </form>
-          </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </form>
+              </TiltCard>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

@@ -102,10 +102,10 @@
   pointer-events: none;
   z-index: 5;
   background: radial-gradient(
-    ellipse at 50% 45%,
-    transparent 35%,
-    rgba(0, 0, 0, 0.55) 80%,
-    rgba(0, 0, 0, 0.92) 100%
+    ellipse at 55% 48%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.38) 84%,
+    rgba(0, 0, 0, 0.72) 100%
   );
 }
 

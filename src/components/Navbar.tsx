@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 
@@ -17,12 +17,42 @@ const NAV_ITEMS = [
 export function Navbar() {
   const [activeId, setActiveId] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  // Slides down right after the preloader lifts and hero content zooms out
   useEffect(() => {
+    let slideTimer: number | undefined;
+    const onReady = () => {
+      slideTimer = window.setTimeout(() => setReady(true), 280);
+    };
+    window.addEventListener("portfolio:ready", onReady);
+    const fallback = window.setTimeout(() => setReady(true), 2600);
+
+    return () => {
+      window.removeEventListener("portfolio:ready", onReady);
+      window.clearTimeout(fallback);
+      if (slideTimer) window.clearTimeout(slideTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 36);
-      const scrollPos = window.scrollY + 180;
+      const y = window.scrollY;
+      setScrolled(y > 36);
+      setHidden(y > lastY && y > 260);
+      lastY = y;
+
+      const scrollPos = y + window.innerHeight * 0.38;
       for (const item of NAV_ITEMS) {
         const el = document.getElementById(item.id);
         if (!el) continue;
@@ -46,9 +76,12 @@ export function Navbar() {
   return (
     <>
       <motion.header
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+        initial={{ y: -100, opacity: 0 }}
+        animate={{
+          y: !ready || (hidden && !mobileOpen) ? -100 : 0,
+          opacity: ready ? 1 : 0,
+        }}
+        transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed left-0 top-0 z-30 w-full transition-colors duration-300 ${
           scrolled
             ? "border-b border-white/10 bg-black/80 backdrop-blur-xl"
@@ -121,6 +154,12 @@ export function Navbar() {
             />
           </button>
         </div>
+
+        {/* Scroll progress hairline */}
+        <motion.div
+          className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-white/40 via-white to-white/60"
+          style={{ scaleX: progress }}
+        />
       </motion.header>
 
       <AnimatePresence>

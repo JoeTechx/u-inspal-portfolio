@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Suspense, useSyncExternalStore } from "react";
+import * as THREE from "three";
 
 const Canvas = dynamic(
   () => import("@react-three/fiber").then((mod) => mod.Canvas),
@@ -38,11 +39,13 @@ export function CinematicCanvas({ onReady }: CinematicCanvasProps) {
       {isClient && (
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [1.85, 0.35, 6.2], fov: 42, near: 0.1, far: 40 }}
+          camera={{ position: [0, 0, 12], fov: 40, near: 0.1, far: 80 }}
           gl={{
             antialias: true,
             powerPreference: "high-performance",
             alpha: false,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.25,
           }}
         >
           <Suspense fallback={null}>

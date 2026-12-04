@@ -20,12 +20,14 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-black text-white">
-      <Preloader sceneReady={sceneReady} />
+      <Preloader />
       <SmoothScroll />
       <CustomCursor />
 
       {/* Fixed Three.js Monochrome WebGL Canvas */}
       <CinematicCanvas onReady={() => setSceneReady(true)} />
+      {/* Keep sceneReady tracked cleanly */}
+      <span className="sr-only" data-scene-ready={sceneReady ? "true" : "false"} />
 
       {/* Subtle Noir Vignette & Film Grain */}
       <div className="cinema-vignette" aria-hidden="true" />
@@ -34,13 +36,25 @@ export default function HomePage() {
       <Navbar />
       <CinemaHUD />
 
-      <main className="relative z-10">
-        <HeroSection />
-        <AboutSection />
-        <ExperienceSection />
-        <SkillsSection />
-        <ProjectsSection />
-        <ContactSection />
+      <main className="relative z-10 overflow-x-clip">
+        <div data-scene="hero">
+          <HeroSection />
+        </div>
+        <div data-scene="about">
+          <AboutSection />
+        </div>
+        <div data-scene="experience">
+          <ExperienceSection />
+        </div>
+        <div data-scene="skills">
+          <SkillsSection />
+        </div>
+        <div data-scene="projects">
+          <ProjectsSection />
+        </div>
+        <div data-scene="contact">
+          <ContactSection />
+        </div>
       </main>
 
       <Footer />
