@@ -180,7 +180,7 @@ export function Navbar() {
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.05 * i }}
-                  className="flex items-baseline justify-between border-b border-white/10 pb-4 font-heading text-3xl font-semibold text-white"
+                  className="flex items-baseline justify-between border-b border-white/10 pb-3.5 font-heading text-2xl font-semibold text-white sm:pb-4 sm:text-3xl"
                 >
                   <span>{item.label}</span>
                   <span className="font-mono-tech text-xs text-neutral-500">

@@ -102,7 +102,7 @@ export function Preloader() {
               initial={{ y: "110%", opacity: 0 }}
               animate={{ y: "0%", opacity: 1 }}
               transition={{ duration: 0.75, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="font-heading text-2xl font-extrabold uppercase tracking-[0.28em] text-white sm:text-3xl md:text-4xl"
+              className="font-heading text-lg font-extrabold uppercase tracking-[0.22em] text-white sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
             >
               Oyinloye{" "}
               <span className="bg-gradient-to-r from-white via-neutral-300 to-neutral-500 bg-clip-text text-transparent">
@@ -113,7 +113,7 @@ export function Preloader() {
 
           {/* Signature line draws out underneath */}
           <motion.div
-            className="mt-5 h-[2px] w-32 origin-center rounded-full bg-white/85"
+            className="mt-5 h-[2px] w-28 origin-center rounded-full bg-white/85 sm:w-32"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ delay: 0.9, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
@@ -124,7 +124,7 @@ export function Preloader() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.15, duration: 0.6 }}
-            className="mt-5 text-center font-mono-tech text-[11px] uppercase tracking-[0.38em] text-neutral-400"
+            className="mt-4 text-center font-mono-tech text-[9px] uppercase tracking-[0.28em] text-neutral-400 sm:mt-5 sm:text-[11px] sm:tracking-[0.38em]"
           >
             {PROFILE.role} · Lagos
           </motion.p>

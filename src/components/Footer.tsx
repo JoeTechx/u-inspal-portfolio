@@ -14,7 +14,7 @@ export function Footer() {
           <span className="h-1.5 w-1.5 rounded-full bg-white" />
         </a>
 
-        <nav className="flex flex-wrap justify-center gap-6 text-xs uppercase tracking-widest text-neutral-400">
+        <nav className="flex flex-wrap justify-center gap-4 text-[10px] uppercase tracking-widest text-neutral-400 sm:gap-6 sm:text-xs">
           <a href="#hero" className="transition-colors hover:text-white">
             Home
           </a>

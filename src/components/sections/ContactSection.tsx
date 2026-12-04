@@ -175,17 +175,17 @@ export function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="relative overflow-x-clip py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-6 md:px-10">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+    <section id="contact" className="relative overflow-x-clip py-14 md:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 md:px-10">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left column (sticky while form fills on desktop) */}
           <div className="lg:sticky lg:top-28 lg:col-span-6">
             <Reveal from="down" distance={24}>
-              <div className="mb-3 font-mono-tech text-xs uppercase tracking-[0.25em] text-neutral-400">
+              <div className="mb-2 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-neutral-400 sm:mb-3 sm:text-xs sm:tracking-[0.25em]">
                 05 // Direct Channel
               </div>
             </Reveal>
-            <h2 className="font-heading text-4xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-5xl md:text-6xl">
+            <h2 className="font-heading text-2xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-5xl md:text-6xl">
               <Reveal from="left" distance={65} className="block">
                 Let&apos;s Work
               </Reveal>
@@ -199,22 +199,22 @@ export function ContactSection() {
               </Reveal>
             </h2>
             <Reveal from="left" delay={0.16} distance={32}>
-              <div className="mt-4 h-[2px] w-14 bg-white" />
+              <div className="mt-3 h-[2px] w-12 bg-white sm:mt-4 sm:w-14" />
             </Reveal>
 
             <Reveal from="up" delay={0.2} distance={32}>
-              <p className="mt-7 max-w-md text-base font-light leading-relaxed text-neutral-300">
+              <p className="mt-5 max-w-md text-[13px] font-light leading-relaxed text-neutral-300 sm:mt-7 sm:text-base">
                 Have a product, interactive 3D experience, or full-stack build in mind?
                 Let&apos;s discuss your goals and bring it to life.
               </p>
             </Reveal>
 
             <Reveal from="zoom" delay={0.26} amount={0.3}>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3">
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 py-2 font-mono-tech text-xs text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-3.5 py-1.5 font-mono-tech text-[11px] text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:text-white sm:px-4 sm:py-2 sm:text-xs"
                 >
                   {copied ? (
                     <>
@@ -233,7 +233,7 @@ export function ContactSection() {
                   href="https://wa.me/2348118276455"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-4 py-2 font-mono-tech text-xs text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-black"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/70 px-3.5 py-1.5 font-mono-tech text-[11px] text-neutral-200 backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-black sm:px-4 sm:py-2 sm:text-xs"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   WhatsApp
@@ -241,7 +241,7 @@ export function ContactSection() {
               </div>
             </Reveal>
 
-            <div className="mt-10 divide-y divide-white/10 border-y border-white/10">
+            <div className="mt-7 divide-y divide-white/10 border-y border-white/10 sm:mt-10">
               {directChannels.map((item, idx) => (
                 <Reveal
                   key={item.label}
@@ -254,17 +254,17 @@ export function ContactSection() {
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noopener noreferrer" : undefined}
-                    className="group flex items-center justify-between py-4 transition-colors"
+                    className="group flex items-center justify-between py-3 transition-colors sm:py-4"
                   >
-                    <div>
-                      <span className="block font-mono-tech text-[10px] uppercase tracking-[0.22em] text-neutral-500">
+                    <div className="min-w-0 pr-3">
+                      <span className="block font-mono-tech text-[9.5px] uppercase tracking-[0.2em] text-neutral-500 sm:text-[10px]">
                         {item.label}
                       </span>
-                      <span className="mt-0.5 block text-sm font-normal text-neutral-200 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-white sm:text-base">
+                      <span className="mt-0.5 block truncate text-xs font-normal text-neutral-200 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-white sm:text-base">
                         {item.value}
                       </span>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-neutral-500 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-neutral-500 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white sm:h-4 sm:w-4" />
                   </a>
                 </Reveal>
               ))}
@@ -278,7 +278,7 @@ export function ContactSection() {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="rounded-2xl border border-white/15 bg-black/85 p-7 backdrop-blur-xl shadow-[0_0_60px_rgba(255,255,255,0.04)] md:p-10"
+                  className="rounded-2xl border border-white/15 bg-black/85 p-5 backdrop-blur-xl shadow-[0_0_60px_rgba(255,255,255,0.04)] sm:p-7 md:p-10"
                 >
                   <div className="mb-8 flex items-center justify-between border-b border-white/10 pb-4">
                     <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-neutral-400">

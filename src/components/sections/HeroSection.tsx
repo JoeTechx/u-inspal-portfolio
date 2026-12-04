@@ -61,16 +61,16 @@ export function HeroSection() {
               initial={{ opacity: 0, y: -22 }}
               animate={showContent ? { opacity: 1, y: 0 } : { opacity: 0, y: -22 }}
               transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
-              className="mb-7 inline-flex items-center gap-3 rounded-full border border-white/15 bg-black/65 px-4 py-1.5 backdrop-blur-md"
+              className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/65 px-3 py-1 backdrop-blur-md sm:mb-7 sm:gap-3 sm:px-4 sm:py-1.5"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-              <span className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-neutral-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white sm:h-2 sm:w-2" />
+              <span className="font-mono-tech text-[9px] uppercase tracking-[0.16em] text-neutral-300 sm:text-[11px] sm:tracking-[0.22em]">
                 {PROFILE.name} · {PROFILE.location}
               </span>
             </motion.div>
 
             {/* Masked Headline */}
-            <h1 className="font-heading text-5xl font-extrabold leading-[0.96] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[4.85rem]">
+            <h1 className="font-heading text-[2.15rem] font-extrabold leading-[0.98] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-[4.85rem]">
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={{ y: "110%" }}
@@ -108,7 +108,7 @@ export function HeroSection() {
               initial={{ opacity: 0, x: -36 }}
               animate={showContent ? { opacity: 1, x: 0 } : { opacity: 0, x: -36 }}
               transition={{ duration: 0.8, delay: 0.44, ease: EASE }}
-              className="mt-7 max-w-xl text-base font-light leading-relaxed text-neutral-300 sm:text-lg"
+              className="mt-5 max-w-xl text-[13px] font-light leading-relaxed text-neutral-300 sm:mt-7 sm:text-base md:text-lg"
             >
               {PROFILE.summary}
             </motion.p>
@@ -122,22 +122,22 @@ export function HeroSection() {
                   : { opacity: 0, scale: 0.88 }
               }
               transition={{ duration: 0.75, delay: 0.54, ease: EASE }}
-              className="mt-9 flex flex-wrap items-center gap-4"
+              className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4"
             >
               <a
                 href="#projects"
-                className="group inline-flex items-center gap-2.5 rounded-full border border-white bg-white px-7 py-3.5 font-heading text-sm font-semibold tracking-wide text-black transition-all duration-300 hover:bg-transparent hover:text-white"
+                className="group inline-flex items-center gap-2 rounded-full border border-white bg-white px-5 py-2.5 font-heading text-xs font-semibold tracking-wide text-black transition-all duration-300 hover:bg-transparent hover:text-white sm:gap-2.5 sm:px-7 sm:py-3.5 sm:text-sm"
               >
                 View Selected Work
-                <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                <ArrowDownRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 sm:h-4 sm:w-4" />
               </a>
 
               <a
                 href="#contact"
-                className="group inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-black/60 px-7 py-3.5 font-heading text-sm font-semibold tracking-wide text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white/10"
+                className="group inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/60 px-5 py-2.5 font-heading text-xs font-semibold tracking-wide text-white backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white/10 sm:gap-2.5 sm:px-7 sm:py-3.5 sm:text-sm"
               >
                 Let&apos;s Talk
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
               </a>
             </motion.div>
 
@@ -146,58 +146,33 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 24 }}
               animate={showContent ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
               transition={{ duration: 0.8, delay: 0.64, ease: EASE }}
-              className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-7"
+              className="mt-9 grid max-w-xl grid-cols-3 gap-3 border-t border-white/15 pt-5 sm:mt-12 sm:gap-6 sm:pt-7"
             >
               <div>
-                <div className="font-heading text-2xl font-bold text-white sm:text-3xl">
+                <div className="font-heading text-lg font-bold text-white sm:text-2xl md:text-3xl">
                   4+
                 </div>
-                <div className="mt-1 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+                <div className="mt-0.5 font-mono-tech text-[9px] uppercase tracking-[0.14em] text-neutral-400 sm:mt-1 sm:text-[10px] sm:tracking-[0.2em]">
                   Years Building
                 </div>
               </div>
               <div>
-                <div className="font-heading text-2xl font-bold text-white sm:text-3xl">
+                <div className="font-heading text-lg font-bold text-white sm:text-2xl md:text-3xl">
                   3D + Web
                 </div>
-                <div className="mt-1 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+                <div className="mt-0.5 font-mono-tech text-[9px] uppercase tracking-[0.14em] text-neutral-400 sm:mt-1 sm:text-[10px] sm:tracking-[0.2em]">
                   Next.js · Three.js
                 </div>
               </div>
               <div>
-                <div className="flex items-center gap-1.5 font-heading text-2xl font-bold text-white sm:text-3xl">
-                  <Sparkles className="h-5 w-5 text-white" />
+                <div className="flex items-center gap-1 font-heading text-lg font-bold text-white sm:gap-1.5 sm:text-2xl md:text-3xl">
+                  <Sparkles className="h-4 w-4 shrink-0 text-white sm:h-5 sm:w-5" />
                   Full-Stack
                 </div>
-                <div className="mt-1 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+                <div className="mt-0.5 font-mono-tech text-[9px] uppercase tracking-[0.14em] text-neutral-400 sm:mt-1 sm:text-[10px] sm:tracking-[0.2em]">
                   Web · Mobile · API
                 </div>
               </div>
-            </motion.div>
-          </div>
-
-          {/* Right column: Stage framing for the 3D WebGL Sculpture */}
-          <div className="pointer-events-none hidden lg:col-span-5 lg:flex lg:min-h-[460px] lg:flex-col lg:items-end lg:justify-between lg:py-4">
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={showContent ? { opacity: 1, x: 0 } : { opacity: 0, x: 30 }}
-              transition={{ duration: 0.85, delay: 0.5, ease: EASE }}
-              className="flex items-center gap-2.5 rounded-full border border-white/10 bg-black/50 px-3.5 py-1.5 backdrop-blur-md"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
-              <span className="font-mono-tech text-[10px] uppercase tracking-[0.25em] text-neutral-400">
-                Interactive 3D Rig · Move Pointer
-              </span>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={showContent ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 0.85, delay: 0.72, ease: EASE }}
-              className="flex flex-col items-end gap-1.5 text-right font-mono-tech text-[10px] uppercase tracking-[0.24em] text-neutral-500"
-            >
-              <span>6.5244° N · 3.3792° E</span>
-              <span className="text-neutral-400">Scroll to animate trajectory</span>
             </motion.div>
           </div>
         </motion.div>
