@@ -45,7 +45,7 @@ export function CinematicCanvas({ onReady }: CinematicCanvasProps) {
             powerPreference: "high-performance",
             alpha: false,
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.25,
+            toneMappingExposure: 1.0,
           }}
         >
           <Suspense fallback={null}>

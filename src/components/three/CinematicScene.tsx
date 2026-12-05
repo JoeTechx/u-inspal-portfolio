@@ -353,68 +353,68 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
       <color attach="background" args={["#000000"]} />
       <fog attach="fog" args={["#000000", 13, 34]} />
 
-      <ambientLight intensity={0.48} color="#ffffff" />
-      <directionalLight position={[6, 8, 8]} intensity={3.4} color="#ffffff" />
-      <directionalLight position={[-6, -4, 4]} intensity={1.8} color="#d4d4d4" />
-      <pointLight position={[2, 1, 6]} intensity={35} distance={22} color="#ffffff" />
+      <ambientLight intensity={0.25} color="#cbd5e1" />
+      <directionalLight position={[6, 8, 8]} intensity={1.75} color="#dce6f2" />
+      <directionalLight position={[-6, -4, 4]} intensity={0.95} color="#64748b" />
+      <pointLight position={[2, 1, 6]} intensity={14} distance={22} color="#cbd5e1" />
 
       <group ref={monumentRef}>
         <mesh ref={coreRef}>
           <icosahedronGeometry args={[1.18, 1]} />
           <meshPhysicalMaterial
             ref={coreMatRef}
-            color="#dcdcdc"
-            emissive="#1a1a1a"
-            roughness={0.18}
-            metalness={0.82}
-            clearcoat={1}
-            clearcoatRoughness={0.08}
-            envMapIntensity={1.95}
+            color="#5b6470"
+            emissive="#07090c"
+            roughness={0.24}
+            metalness={0.88}
+            clearcoat={0.25}
+            clearcoatRoughness={0.2}
+            envMapIntensity={0.85}
             flatShading
           />
         </mesh>
 
         <mesh ref={innerCoreRef}>
           <octahedronGeometry args={[1.0, 0]} />
-          <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.48} />
+          <meshBasicMaterial color="#727d8c" wireframe transparent opacity={0.32} />
         </mesh>
 
         <mesh ref={cageRef}>
           <icosahedronGeometry args={[1.52, 2]} />
-          <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.25} />
+          <meshBasicMaterial color="#66707d" wireframe transparent opacity={0.18} />
         </mesh>
 
         <mesh ref={meridianRef}>
           <torusGeometry args={[1.88, 0.008, 10, 160, Math.PI * 1.45]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.42} />
+          <meshBasicMaterial color="#788494" transparent opacity={0.26} />
         </mesh>
 
         <group ref={ring1Ref}>
           <mesh>
             <torusGeometry args={[2.22, 0.012, 12, 160]} />
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.45} />
+            <meshBasicMaterial color="#7d8896" transparent opacity={0.28} />
           </mesh>
           <mesh position={[2.22, 0, 0]}>
             <sphereGeometry args={[0.055, 16, 16]} />
-            <meshBasicMaterial color="#ffffff" />
+            <meshBasicMaterial color="#8893a2" />
           </mesh>
         </group>
 
         <group ref={ring2Ref}>
           <mesh>
             <torusGeometry args={[2.76, 0.009, 12, 180]} />
-            <meshBasicMaterial color="#e5e5e5" transparent opacity={0.3} />
+            <meshBasicMaterial color="#687382" transparent opacity={0.2} />
           </mesh>
           <mesh position={[-2.76, 0, 0]}>
             <sphereGeometry args={[0.045, 16, 16]} />
-            <meshBasicMaterial color="#ffffff" />
+            <meshBasicMaterial color="#758090" />
           </mesh>
         </group>
 
         <group ref={ring3Ref}>
           <mesh>
             <torusGeometry args={[3.35, 0.007, 12, 180]} />
-            <meshBasicMaterial color="#a3a3a3" transparent opacity={0.18} />
+            <meshBasicMaterial color="#525c68" transparent opacity={0.14} />
           </mesh>
         </group>
 
@@ -423,9 +423,9 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
             <mesh key={i} scale={d.scale}>
               <octahedronGeometry args={[1, 0]} />
               <meshStandardMaterial
-                color="#e5e5e5"
-                metalness={0.85}
-                roughness={0.2}
+                color="#5f6975"
+                metalness={0.88}
+                roughness={0.26}
                 flatShading
               />
             </mesh>
@@ -436,9 +436,9 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
       <points ref={dustRef} geometry={particleGeometry}>
         <pointsMaterial
           size={0.085}
-          color="#ffffff"
+          color="#94a3b8"
           transparent
-          opacity={0.55}
+          opacity={0.36}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           sizeAttenuation
@@ -446,7 +446,7 @@ export function CinematicScene({ onReady }: CinematicSceneProps) {
       </points>
 
       <gridHelper
-        args={[52, 52, "#242424", "#0f0f0f"]}
+        args={[52, 52, "#20262e", "#0d1014"]}
         position={[0, -4.5, 0]}
       />
     </>
